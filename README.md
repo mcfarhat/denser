@@ -65,7 +65,7 @@ scripts/build_instance.sh .
 
 Script usage is as follows:
 
-```
+```bash
 Usage: scripts/build_instance.sh <source directory> [OPTION[=VALUE]]...
 
 Build a Denser Docker image
@@ -87,7 +87,7 @@ scripts/run_instance.sh
 
 The full usage is as follows:
 
-```
+```bash
 Usage: scripts/run_instance.sh [OPTION[=VALUE]]...
 
 Run a Denser Docker instance
@@ -112,7 +112,7 @@ You can change the port and the default enpoint by using environment variables l
 docker run --detach --publish 80:80 --env PORT=80 --env API_NODE_ENDPOINT=api.example.com registry.gitlab.syncad.com/hive/denser:latest
 ```
 
-Finally, there are example [Composefile](docker/docker-compose.yml) and accompanying (dotenv)[docker/.env] files available if you prefer to go that route.
+Finally, there are example [Composefile](docker/docker-compose.yml) and accompanying [dotenv](docker/.env) files available if you prefer to go that route.
 
 ## Learn More
 
