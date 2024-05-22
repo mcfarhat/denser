@@ -15,7 +15,6 @@ import { getListVotesByCommentVoter } from '@transaction/lib/hive';
 import { getLogger } from '@ui/lib/logging';
 const logger = getLogger('app');
 
-
 const vote = async (
       service: TransactionService,
       voter: string,

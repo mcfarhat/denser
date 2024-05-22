@@ -1,6 +1,9 @@
 import { GetServerSideProps } from 'next';
 import { getTranslations } from '@/auth/lib/get-translations';
 
+import { getLogger } from '@ui/lib/logging';
+const logger = getLogger('app');
+
 export default function HomePage() {
   return (
     <div className="pt-16 flex flex-col sm:flex-row gap-24 mx-2
@@ -9,7 +12,7 @@ export default function HomePage() {
         <div
           className="font-bold text-lg sm:text-3xl"
           data-testid="home-inscription"
-          >
+        >
           Hive Auth
         </div>
       </div>

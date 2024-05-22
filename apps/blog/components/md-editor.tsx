@@ -11,7 +11,8 @@ import {
   useState
 } from 'react';
 import * as commands from '@uiw/react-md-editor/commands';
-import env from '@beam-australia/react-env';
+import { useTheme } from 'next-themes';
+import { AppConfigService } from '@/blog/lib/app-config/app-config-service';
 import { useUser } from '@smart-signer/lib/auth/use-user';
 import { Signer } from '@smart-signer/lib/signer/signer';
 import { ICommand, TextAreaTextApi } from '@uiw/react-md-editor';
@@ -64,7 +65,7 @@ const uploadImg = async (file: File, username: string, signer: Signer): Promise<
       password: ''
     });
 
-    const postUrl = `${env('IMAGES_ENDPOINT')}${username}/${sig}`;
+    const postUrl = `${AppConfigService.config.images_endpoint}${username}/${sig}`;
 
     const response = await fetch(postUrl, { method: 'POST', body: formData });
     const resJSON = await response.json();
