@@ -97,6 +97,9 @@ while [ $# -gt 0 ]; do
     shift
 done
 
+export
+ls -lah
+
 (docker ps -q --filter "name=$CONTAINER_NAME" | grep -q . && docker stop "$CONTAINER_NAME") || true
 
 RUN_OPTIONS=(
