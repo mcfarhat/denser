@@ -173,7 +173,7 @@ staging:deploy-blog:
   needs:
     - docker-build-blog
   script:
-    - export IMAGE="${BLOG_IMAGE_NAME}"
+    - export IMAGE_NAME="${BLOG_IMAGE_NAME}"
     - !reference [ .deploy_template_for_staging , script ]  
   variables:
     PORT: 3000
@@ -193,7 +193,7 @@ staging:deploy-wallet:
   needs:
     - docker-build-wallet
   script:
-    - export IMAGE="${WALLET_IMAGE_NAME}"
+    - export IMAGE_NAME="${WALLET_IMAGE_NAME}"
     - !reference [ .deploy_template_for_staging , script ]   
   variables:
     PORT: 4000
