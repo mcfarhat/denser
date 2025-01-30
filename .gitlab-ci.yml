@@ -249,6 +249,7 @@ staging:stop-wallet:
 review:deploy-auth:
   extends: staging:deploy-auth
   variables:
+    IMAGE: "${AUTH_IMAGE_NAME}"
     CONTAINER_NAME: denser-review-auth
     PORT: 7001
     AUTH_PORT: 7001
@@ -268,6 +269,7 @@ review:deploy-auth:
 review:deploy-blog:
   extends: staging:deploy-blog
   variables:
+    IMAGE: "${BLOG_IMAGE_NAME}"
     CONTAINER_NAME: denser-review-blog
     PORT: 3001
     BLOG_PORT: 3001
@@ -288,6 +290,7 @@ review:deploy-blog:
 review:deploy-wallet:
   extends: staging:deploy-wallet
   variables:
+    IMAGE: "${WALLET_IMAGE_NAME}"
     CONTAINER_NAME: denser-review-wallet
     PORT: 4001
     WALLET_PORT: 4001
