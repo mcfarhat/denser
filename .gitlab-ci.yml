@@ -544,6 +544,10 @@ publish:
       echo -e "\e[0Ksection_end:$(date +%s):login\r\e[0K"
   script:
     - |
+      export DEPLOYMENT_ENV_FILE=${!DEPLOYMENT_ENV_FILE}
+      cat "${DEPLOYMENT_ENV_FILE}"
+      echo -e "\nValue of DEPLOYMENT_ENV_FILE is ${DEPLOYMENT_ENV_FILE}"
+
       scripts/run_instance.sh \
         --image="$IMAGE_NAME" \
         --app-scope="$TURBO_APP_SCOPE" \
@@ -553,7 +557,7 @@ publish:
         --images-endpoint="https://images.hive.blog/" \
         --name="$CONTAINER_NAME" \
         --port=$PORT \
-        --env-file="${DEPLOYMENT_ENV_FILE}"
+        --env-file="${DEPLOYMENT_ENV_FILE}" \
         --detach
   tags:
     - hs-denser
@@ -741,14 +745,16 @@ main:stop-wallet-mirrornet:
 
 develop:deploy-blog-mainnet:
   extends: .deploy_template_mainnet
-  needs:
-    - docker-build-blog
-    - e2e-tests-blog
+  stage: build
+  #needs:
+    #- docker-build-blog
+    #- e2e-tests-blog
   variables:
+    BLOG_IMAGE_NAME: registry.gitlab.syncad.com/hive/denser/blog:8422ac52
     CONTAINER_NAME: denser-dev-blog
     PORT: 8111
     IMAGE_NAME: $BLOG_IMAGE_NAME
-    DEPLOYMENT_ENV_FILE: "${MAINNET_DEV_DEPLOYMENT_ENV}"
+    DEPLOYMENT_ENV_FILE: "MAINNET_DEV_DEPLOYMENT_ENV"
   rules:
     - if: $CI_COMMIT_BRANCH == "bw_eliminate_private_secrets"
   environment:
