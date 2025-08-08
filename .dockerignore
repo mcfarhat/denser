@@ -2,6 +2,12 @@
 .gitignore
 .gitlab-ci.yml
 
+<<<<<<< HEAD
+.next/
+node_modules/
+public/__ENV.js
+.env.local
+=======
 .env.local
 
 .idea
@@ -15,3 +21,4 @@ ssl
 
 **/playwright-report
 **/test-results
+>>>>>>> c24b05d (Add my project files)
