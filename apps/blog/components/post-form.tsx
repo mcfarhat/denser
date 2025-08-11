@@ -46,8 +46,8 @@ function validateTagInput(value: string, required: boolean, t: TFunction<'common
   const tags = value.trim().replace(/#/g, '').split(/ +/);
   return tags.length > MAX_TAGS
     ? t('submit_page.category_selector.use_limited_amount_of_categories', {
-        amount: MAX_TAGS
-      })
+      amount: MAX_TAGS
+    })
     : tags.find((c) => c.length > 24)
       ? t('submit_page.category_selector.maximum_tag_length_is_24_characters')
       : tags.find((c) => c.split('-').length > 2)
@@ -65,9 +65,9 @@ function validateTagInput(value: string, required: boolean, t: TFunction<'common
                   : tags.filter((c) => c.substring(0, 5) === 'hive-').length > 0
                     ? t('submit_page.category_selector.must_not_include_hivemind_community_owner')
                     : tags.reduce((acc, tag, index, array) => {
-                          const isDuplicate = array.slice(index + 1).some((b) => b === tag);
-                          return acc || isDuplicate;
-                        }, false)
+                      const isDuplicate = array.slice(index + 1).some((b) => b === tag);
+                      return acc || isDuplicate;
+                    }, false)
                       ? t('submit_page.category_selector.tags_cannot_be_repeated')
                       : null;
 }
@@ -370,7 +370,7 @@ export default function PostForm({
                           form.setValue('postArea', value);
                         }}
                         persistedValue={field.value}
-                      />
+                      />                      
                     </>
                   </FormControl>
                   <div className="flex items-center border-x-2 border-b-2 border-border px-3 pb-1 text-xs text-destructive">
@@ -514,7 +514,7 @@ export default function PostForm({
                               </SelectItem>
                             ))}
                             {!mySubsData?.some((e) => e[0] === storedPost.category) &&
-                            storedPost.category !== 'blog' ? (
+                              storedPost.category !== 'blog' ? (
                               <>
                                 <SelectGroup>{t('submit_page.others_communities')}</SelectGroup>
                                 <SelectItem value={communityData?.name ?? storedPost.category}>

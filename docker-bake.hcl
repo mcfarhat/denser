@@ -1,11 +1,17 @@
 variable "CI_REGISTRY_IMAGE" {
     default = "registry.gitlab.syncad.com/hive/denser"
 }
+<<<<<<< HEAD
+variable "CI_COMMIT_SHA" {}
+=======
 variable "CI_COMMIT_SHORT_SHA" {}
+>>>>>>> c24b05d (Add my project files)
 variable "CI_COMMIT_TAG" {}
 variable "TAG" {
   default = "latest"
 }
+<<<<<<< HEAD
+=======
 variable "TURBO_APP_SCOPE" {}
 variable "TURBO_APP_PATH" {}
 variable "TURBO_APP_NAME" {}
@@ -15,6 +21,7 @@ variable "GIT_CURRENT_BRANCH" {}
 variable "GIT_LAST_LOG_MESSAGE" {}
 variable "GIT_LAST_COMMITTER" {}
 variable "GIT_LAST_COMMIT_DATE" {}
+>>>>>>> c24b05d (Add my project files)
 
 function "notempty" {
   params = [variable]
@@ -24,6 +31,11 @@ function "notempty" {
 target "local-build" {
   dockerfile = "Dockerfile"
   tags = [
+<<<<<<< HEAD
+    "${CI_REGISTRY_IMAGE}:${TAG}",
+    notempty(CI_COMMIT_SHA) ? "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}": "",
+    notempty(CI_COMMIT_TAG) ? "${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}": ""
+=======
     "${CI_REGISTRY_IMAGE}/${TURBO_APP_NAME}:${TAG}",
     notempty(CI_COMMIT_SHORT_SHA) ? "${CI_REGISTRY_IMAGE}/${TURBO_APP_NAME}:${CI_COMMIT_SHORT_SHA}": "",
     notempty(CI_COMMIT_TAG) ? "${CI_REGISTRY_IMAGE}/${TURBO_APP_NAME}:${CI_COMMIT_TAG}": ""
@@ -41,16 +53,24 @@ target "local-build" {
   }
   output = [
     "type=docker"
+>>>>>>> c24b05d (Add my project files)
   ]
 }
 
 target "ci-build" {
   inherits = ["local-build"]
   cache-from = [
+<<<<<<< HEAD
+    "type=registry,ref=${CI_REGISTRY_IMAGE}/cache:${TAG}"
+  ]
+  cache-to = [
+    "type=registry,mode=max,ref=${CI_REGISTRY_IMAGE}/cache:${TAG}"
+=======
     "type=registry,ref=${CI_REGISTRY_IMAGE}/${TURBO_APP_NAME}/cache:${TAG}"
   ]
   cache-to = [
     "type=registry,mode=max,image-manifest=true,ref=${CI_REGISTRY_IMAGE}/${TURBO_APP_NAME}/cache:${TAG}"
+>>>>>>> c24b05d (Add my project files)
   ]
   output = [
     "type=registry"

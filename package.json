@@ -38,15 +38,11 @@
     "all:pw:test:local:webkit": "turbo run pw:test:local:webkit --filter=@hive/blog --filter=@hive/wallet",
     "all:pw:test:local:experimental:ui": "turbo run pw:test:local:experimental:ui --filter=@hive/blog --filter=@hive/wallet"
   },
-  "workspaces": [
-    "apps/blog",
-    "apps/wallet",
-    "apps/auth",
-    "packages/*"
-  ],
+
   "devDependencies": {
     "@turbo/gen": "^2.1.1",
-    "turbo": "^2.1.1"
+    "turbo": "^2.1.1",
+    "@types/emoji-mart": "^3.0.14"
   },
   "engines": {
     "pnpm": ">=9.5.0",

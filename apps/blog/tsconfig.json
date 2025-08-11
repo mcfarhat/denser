@@ -1,15 +1,39 @@
 {
   "extends": "@hive/tsconfig/base.json",
   "compilerOptions": {
+    "jsx": "preserve",
     "moduleResolution": "Bundler",
     "baseUrl": ".",
     "paths": {
-      "@/blog/*": ["./*"],
-      "@smart-signer/*": ["../../packages/smart-signer/*"],
-      "@transaction/*": ["../../packages/transaction/*"],
-      "@ui/*": ["../../packages/ui/*"]
+      "@/blog/*": [
+        "./*"
+      ],
+      "@smart-signer/*": [
+        "../../packages/smart-signer/*"
+      ],
+      "@transaction/*": [
+        "../../packages/transaction/*"
+      ],
+      "@ui/*": [
+        "../../packages/ui/*"
+      ]
     },
-    "module": "esnext"
+    "module": "esnext",
+    "target": "es2015",
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ESNext"
+    ],
+    "downlevelIteration": true,
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "strict": true,
+    "noEmit": true,
+    "types": ["node", "react", "react-dom", "next", "next-i18next"]
   },
   "include": [
     "next-env.d.ts",
@@ -19,5 +43,8 @@
     "../../packages/ui/elements/common/layout.tsx",
     "../../packages/ui/components/time-ago.tsx"
   ],
-  "exclude": ["node_modules", "playwright"]
+  "exclude": [
+    "node_modules",
+    "playwright"
+  ]
 }

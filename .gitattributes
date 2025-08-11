@@ -1,2 +1,5 @@
 *.sh text=auto eol=lf
+<<<<<<< HEAD
+=======
 Dockerfile text=auto eol=lf
+>>>>>>> c24b05d (Add my project files)
