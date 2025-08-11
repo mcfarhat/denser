@@ -1,21 +1,20 @@
-import { Inter } from 'next/font/google';
-import Head from 'next/head';
-import { FC } from 'react';
+import { GetServerSideProps } from 'next';
+import { getServerSidePropsDefault } from '../lib/get-translations';
 
-const inter = Inter({ subsets: ['latin'] });
+export const getServerSideProps: GetServerSideProps = getServerSidePropsDefault;
 
-const TAB_TITLE = 'Hive Blog';
-const Home: FC = () => {
+export default function HomePage() {
   return (
-    <>
-      <Head>
-        <title>{TAB_TITLE}</title>
-      </Head>
-      <main
-        className={`${inter.className} flex min-h-screen flex-col items-center justify-between p-24`}
-      ></main>
-    </>
+    <div className="pt-16 flex flex-col sm:flex-row gap-24 mx-2
+        sm:gap-0 sm:justify-around">
+      <div className="flex flex-col gap-3 sm:gap-8 sm:mr-4">
+        <div
+          className="font-bold text-lg sm:text-3xl"
+          data-testid="home-inscription"
+          >
+          Hive Auth
+        </div>
+      </div>
+    </div>
   );
-};
-
-export default Home;
+}
