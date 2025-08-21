@@ -37,6 +37,7 @@ import { usePostMutation } from './hooks/use-post-mutation';
 import { handleError } from '@ui/lib/handle-error';
 import { CircleSpinner } from 'react-spinners-kit';
 import { postClassName } from '../pages/[param]/[p2]/[permlink]';
+import { v4 as uuidv4 } from 'uuid';//added
 
 const logger = getLogger('app');
 
@@ -141,6 +142,37 @@ export default function PostForm({
   const [previewContent, setPreviewContent] = useState<string | undefined>(storedPost.postArea);
   const { t } = useTranslation('common_blog');
   const postMutation = usePostMutation();
+  //added
+  const [showDrafts, setShowDrafts] = useState(false);
+  const [draftsList, setDraftsList] = useState<any[]>([]);
+
+
+  useEffect(() => {
+  if (showDrafts) {
+  const saved = JSON.parse(localStorage.getItem(`postDrafts-${username}`) || '[]');
+  setDraftsList(saved);
+  }
+  }, [showDrafts]);
+
+
+  const saveNewDraft = () => {
+  const draft = {
+  id: uuidv4(),
+  title: watchedValues.title,
+  content: watchedValues.postArea,
+  summary: watchedValues.postSummary,
+  tags: watchedValues.tags,
+  author: watchedValues.author,
+  category: watchedValues.category,
+  dateSaved: new Date().toISOString()
+  };
+  const key = `postDrafts-${username}`;
+  const existing = JSON.parse(localStorage.getItem(key) || '[]');
+  localStorage.setItem(key, JSON.stringify([...existing, draft]));
+  alert('Draft saved!');
+  };
+
+//end added code
 
   const { data: mySubsData } = useQuery(['subscriptions', username], () => getSubscriptions(username), {
     enabled: Boolean(username)
@@ -288,6 +320,17 @@ export default function PostForm({
       logger.error(error);
     }
   }
+  //added
+  // Auto-save draft every 3 minutes
+useEffect(() => {
+  const interval = setInterval(() => {
+    storePost(form.getValues());
+    console.log("Auto-saved draft every 3 minutes");
+  }, 180000); // 3 minutes
+
+  return () => clearInterval(interval); // cleanup on unmount
+}, [form, storePost]);
+//ends
 
   const handleCancel = () => {
     const confirmed = confirm(
@@ -530,36 +573,115 @@ export default function PostForm({
                 )}
               />
             ) : null}
-            <Button
-              ref={btnRef}
-              type="submit"
-              variant="redHover"
-              className="w-24"
-              disabled={
-                !storedPost?.title ||
-                Boolean(tagsCheck) ||
-                Boolean(summaryCheck) ||
-                Boolean(altUsernameCheck) ||
-                postMutation.isLoading
-              }
-              data-testid="submit-post-button"
-            >
-              {postMutation.isLoading ? (
-                <CircleSpinner loading={postMutation.isLoading} size={18} color="#dc2626" />
-              ) : (
-                t('submit_page.submit')
+            {/* saving drafts */}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={saveNewDraft}
+                  className="w-40"
+                >
+                  Save as New Draft
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setShowDrafts(true)}
+                  className="w-40"
+                >
+                  Show My Drafts
+                </Button>
+              </div>
+
+              {/* Submit */}
+              <Button
+                ref={btnRef}
+                type="submit"
+                variant="redHover"
+                className="w-24"
+                disabled={
+                  !storedPost?.title ||
+                  Boolean(tagsCheck) ||
+                  Boolean(summaryCheck) ||
+                  Boolean(altUsernameCheck) ||
+                  postMutation.isLoading
+                }
+                data-testid="submit-post-button"
+              >
+                {postMutation.isLoading ? (
+                  <CircleSpinner loading={postMutation.isLoading} size={18} color="#dc2626" />
+                ) : (
+                  t('submit_page.submit')
+                )}
+              </Button>
+              {/* clean */}
+              <Button
+                disabled={postMutation.isLoading}
+                onClick={handleCancel}
+                type="reset"
+                variant="ghost"
+                className="font-thiny text-foreground/60 hover:text-destructive"
+                data-testid="clean-post-button"
+              >
+                {editMode ? t('submit_page.cancel') : t('submit_page.clean')}
+              </Button>
+
+              {/* Drafts Viewer */}
+              {showDrafts && (
+                <div className="border p-4 mt-4 rounded bg-muted">
+                  <h2 className="font-semibold mb-2">Saved Drafts</h2>
+
+                  {draftsList.length === 0 ? (
+                    <p>No drafts found.</p>
+                  ) : (
+                    draftsList.map((d) => (
+                      <div key={d.id} className="mb-2 p-2 border rounded bg-white">
+                        <strong>{d.title || "(Untitled)"}</strong><br />
+                        <small>{new Date(d.dateSaved).toLocaleString()}</small><br />
+
+                        <div className="flex gap-2 mt-1">
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              form.setValue('title', d.title);
+                              form.setValue('postArea', d.content);
+                              form.setValue('postSummary', d.summary);
+                              form.setValue('tags', d.tags);
+                              form.setValue('author', d.author);
+                              form.setValue('category', d.category);
+                              setShowDrafts(false);
+                            }}
+                          >
+                            Load Draft
+                          </Button>
+
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => {
+                              const updated = draftsList.filter((draft) => draft.id !== d.id);
+                              setDraftsList(updated);
+                              localStorage.setItem(`postDrafts-${username}`, JSON.stringify(updated));
+                            }}
+                          >
+                            Delete
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+
+                  <Button
+                    variant="ghost"
+                    onClick={() => setShowDrafts(false)}
+                    className="mt-2"
+                  >
+                    Close
+                  </Button>
+                </div>
               )}
-            </Button>
-            <Button
-              disabled={postMutation.isLoading}
-              onClick={() => handleCancel()}
-              type="reset"
-              variant="ghost"
-              className="font-thiny text-foreground/60 hover:text-destructive"
-              data-testid="clean-post-button"
-            >
-              {editMode ? t('submit_page.cancel') : t('submit_page.clean')}
-            </Button>
+               {/* end of addition */}
           </form>
         </Form>
         <div
