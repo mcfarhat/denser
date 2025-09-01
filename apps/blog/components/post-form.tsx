@@ -38,6 +38,7 @@ import { handleError } from '@ui/lib/handle-error';
 import { CircleSpinner } from 'react-spinners-kit';
 import { postClassName } from '../pages/[param]/[p2]/[permlink]';
 import { v4 as uuidv4 } from 'uuid';//added
+import React, { useCallback } from "react";//added
 
 const logger = getLogger('app');
 
@@ -143,34 +144,141 @@ export default function PostForm({
   const { t } = useTranslation('common_blog');
   const postMutation = usePostMutation();
   //added
-  const [showDrafts, setShowDrafts] = useState(false);
+  const [showDrafts, setShowDrafts] = useState(true);
   const [draftsList, setDraftsList] = useState<any[]>([]);
+  //added2
+  const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
+  const lastSavedDraftRef = useRef<any>(null);//to keep track of the last saved draft
 
 
-  useEffect(() => {
+useEffect(() => {
   if (showDrafts) {
-  const saved = JSON.parse(localStorage.getItem(`postDrafts-${username}`) || '[]');
-  setDraftsList(saved);
+    const saved = JSON.parse(localStorage.getItem(`postDrafts-${username}`) || '[]');
+    setDraftsList(saved);
   }
   }, [showDrafts]);
 
+useEffect(() => {
+  const saved = JSON.parse(localStorage.getItem(`postDrafts-${username}`) || '[]');
+  setDraftsList(saved);
+}, [username]);  
 
-  const saveNewDraft = () => {
-  const draft = {
-  id: uuidv4(),
-  title: watchedValues.title,
-  content: watchedValues.postArea,
-  summary: watchedValues.postSummary,
-  tags: watchedValues.tags,
-  author: watchedValues.author,
-  category: watchedValues.category,
-  dateSaved: new Date().toISOString()
-  };
-  const key = `postDrafts-${username}`;
-  const existing = JSON.parse(localStorage.getItem(key) || '[]');
-  localStorage.setItem(key, JSON.stringify([...existing, draft]));
-  alert('Draft saved!');
-  };
+//maybe remved
+// const persistDraft = useCallback(
+//   (values: any, draftId?: string) => {
+//       if (
+//     !values.title?.trim() &&
+//     !values.postArea?.trim() &&
+//     !values.postSummary?.trim() &&
+//     !values.tags?.trim() &&
+//     !values.author?.trim() &&
+//     !values.category?.trim()
+//   ) {
+//     return draftId || null; // do nothing if draft is empty
+//   }
+    
+//     const key = `postDrafts-${username}`;
+//     const existing = JSON.parse(localStorage.getItem(key) || "[]");
+
+//     const id = draftId || uuidv4();
+
+//     const draftData = {
+//       id,
+//       title: values.title,
+//       content: values.postArea,
+//       summary: values.postSummary,
+//       tags: values.tags,
+//       author: values.author,
+//       category: values.category,
+//       dateSaved: new Date().toISOString(),
+//     };
+
+//     const draftIndex = existing.findIndex((d: any) => d.id === id);
+
+//     if (draftIndex >= 0) {
+//       existing[draftIndex] = draftData; // update existing
+//     } else {
+//       existing.push(draftData); // save new
+//     }
+
+//     localStorage.setItem(key, JSON.stringify(existing));
+//     setDraftsList(existing);
+
+//     return id;
+//   },
+//   [username, setDraftsList] // <-- dependencies that affect logic
+// );
+
+//end of ty common
+
+//updated savedrafts
+
+const persistDraft = useCallback(
+  (values: any, draftId?: string) => {
+    if (
+      !values.title?.trim() &&
+      !values.postArea?.trim() &&
+      !values.postSummary?.trim() &&
+      !values.tags?.trim() &&
+      !values.author?.trim() &&
+      !values.category?.trim()
+    ) {
+      return draftId || null; // do nothing if draft is empty
+    }
+
+    const key = `postDrafts-${username}`;
+    const existing = JSON.parse(localStorage.getItem(key) || "[]");
+
+    // Check if the same content already exists
+    const duplicate = existing.find(
+      (d: any) =>
+        d.title === values.title &&
+        d.content === values.postArea &&
+        d.summary === values.postSummary &&
+        d.tags === values.tags &&
+        d.author === values.author &&
+        d.category === values.category
+    );
+    if (duplicate) return duplicate.id; // don't save if identical
+
+    const id = draftId || uuidv4();
+
+    const draftData = {
+      id,
+      title: values.title,
+      content: values.postArea,
+      summary: values.postSummary,
+      tags: values.tags,
+      author: values.author,
+      category: values.category,
+      dateSaved: new Date().toISOString(),
+    };
+
+    const draftIndex = existing.findIndex((d: any) => d.id === id);
+
+    if (draftIndex >= 0) {
+      existing[draftIndex] = draftData; // update existing
+    } else {
+      existing.push(draftData); // save new
+    }
+
+    localStorage.setItem(key, JSON.stringify(existing));
+    setDraftsList(existing);
+
+    return id;
+  },
+  [username, setDraftsList]
+);
+
+const saveDraft = () => {
+  const id = persistDraft(watchedValues, editingDraftId ?? undefined);
+  if (!editingDraftId) setEditingDraftId(id);
+  alert(editingDraftId ? 'Draft updated!' : 'Draft saved!');
+
+  setEditingDraftId(null);
+};
+
+//end updated savedrafts
 
 //end added code
 
@@ -247,7 +355,7 @@ export default function PostForm({
     debounce(() => {
       storePost(watchedValues);
     }, 50)();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [...Object.values(watchedValues)]);
 
   // update debounced post preview content
@@ -320,17 +428,34 @@ export default function PostForm({
       logger.error(error);
     }
   }
-  //added
-  // Auto-save draft every 3 minutes
+    //
 useEffect(() => {
   const interval = setInterval(() => {
-    storePost(form.getValues());
-    console.log("Auto-saved draft every 3 minutes");
-  }, 180000); // 3 minutes
+    const values = form.getValues();
 
-  return () => clearInterval(interval); // cleanup on unmount
-}, [form, storePost]);
-//ends
+    // Compare with last saved draft
+    if (
+      !lastSavedDraftRef.current || 
+      JSON.stringify(lastSavedDraftRef.current) !== JSON.stringify(values) 
+    ) {
+      storePost(values);
+      const id = persistDraft(values, editingDraftId ?? undefined);
+      if (!editingDraftId) setEditingDraftId(id);
+
+      // Update last saved ref
+      lastSavedDraftRef.current = values;
+
+      console.log("Auto-saved draft (content changed)");
+    } else {
+      console.log("No changes, draft not saved");
+    }
+  }, 180000);
+
+  return () => clearInterval(interval);
+}, [form, storePost, username, editingDraftId, persistDraft]);
+
+    //end 
+
 
   const handleCancel = () => {
     const confirmed = confirm(
@@ -578,11 +703,12 @@ useEffect(() => {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={saveNewDraft}
+                  onClick={saveDraft}
                   className="w-40"
                 >
-                  Save as New Draft
+                  {editingDraftId ? 'Update Draft' : 'Save as New Draft'}
                 </Button>
+
 
                 <Button
                   type="button"
@@ -593,6 +719,64 @@ useEffect(() => {
                   Show My Drafts
                 </Button>
               </div>
+              {/*added one */}
+
+               {/* Drafts Viewer */}
+              {showDrafts && (
+                <div className="border p-4 mt-4 rounded bg-muted">
+                  <h2 className="font-semibold mb-2">Saved Drafts</h2>
+
+                  {draftsList.length === 0 ? (
+                    <p><p className="text-sm text-muted-foreground">No drafts available.</p></p>
+                  ) : (
+                    draftsList.map((d) => (
+                      <div key={d.id} className="mb-2 p-2 border rounded bg-white">
+                        <strong>{d.title || "(Untitled)"}</strong><br />
+                        <small>{new Date(d.dateSaved).toLocaleString()}</small><br />
+
+                        <div className="flex gap-2 mt-1">
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              form.setValue('title', d.title);
+                              form.setValue('postArea', d.content);
+                              form.setValue('postSummary', d.summary);
+                              form.setValue('tags', d.tags);
+                              form.setValue('author', d.author);
+                              form.setValue('category', d.category);
+                              // setShowDrafts(false);
+                              setEditingDraftId(d.id); // <-- Track which draft is being edited
+                            }}
+                          >
+                            Load Draft
+                          </Button>
+
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => {
+                              const updated = draftsList.filter((draft) => draft.id !== d.id);
+                              setDraftsList(updated);
+                              localStorage.setItem(`postDrafts-${username}`, JSON.stringify(updated));
+                            }}
+                          >
+                            Delete
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+
+                  <Button
+                    variant="ghost"
+                    onClick={() => setShowDrafts(false)}
+                    className="mt-2"
+                  >
+                    Close
+                  </Button>
+                </div>
+              )}
+              {/*added one */}
 
               {/* Submit */}
               <Button
@@ -626,62 +810,7 @@ useEffect(() => {
               >
                 {editMode ? t('submit_page.cancel') : t('submit_page.clean')}
               </Button>
-
-              {/* Drafts Viewer */}
-              {showDrafts && (
-                <div className="border p-4 mt-4 rounded bg-muted">
-                  <h2 className="font-semibold mb-2">Saved Drafts</h2>
-
-                  {draftsList.length === 0 ? (
-                    <p>No drafts found.</p>
-                  ) : (
-                    draftsList.map((d) => (
-                      <div key={d.id} className="mb-2 p-2 border rounded bg-white">
-                        <strong>{d.title || "(Untitled)"}</strong><br />
-                        <small>{new Date(d.dateSaved).toLocaleString()}</small><br />
-
-                        <div className="flex gap-2 mt-1">
-                          <Button
-                            size="sm"
-                            onClick={() => {
-                              form.setValue('title', d.title);
-                              form.setValue('postArea', d.content);
-                              form.setValue('postSummary', d.summary);
-                              form.setValue('tags', d.tags);
-                              form.setValue('author', d.author);
-                              form.setValue('category', d.category);
-                              setShowDrafts(false);
-                            }}
-                          >
-                            Load Draft
-                          </Button>
-
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => {
-                              const updated = draftsList.filter((draft) => draft.id !== d.id);
-                              setDraftsList(updated);
-                              localStorage.setItem(`postDrafts-${username}`, JSON.stringify(updated));
-                            }}
-                          >
-                            Delete
-                          </Button>
-                        </div>
-                      </div>
-                    ))
-                  )}
-
-                  <Button
-                    variant="ghost"
-                    onClick={() => setShowDrafts(false)}
-                    className="mt-2"
-                  >
-                    Close
-                  </Button>
-                </div>
-              )}
-               {/* end of addition */}
+                
           </form>
         </Form>
         <div
